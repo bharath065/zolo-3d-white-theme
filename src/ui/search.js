@@ -1,6 +1,7 @@
 import { DESTINATIONS, EXPERIENCES } from '../data/destinations.js';
 import { HOLIDAY_PACKAGES } from '../data/packages.js';
 import { TRAVEL_SERVICES, GROUP_DEPARTURES } from '../data/agency.js';
+import { motionEngine } from './motion.js';
 
 const RECENT_KEY = 'zolo_recent_searches_v1';
 
@@ -33,6 +34,7 @@ export function initGlobalSearch({ onOpenDestination, onOpenPackage, onOpenServi
   function open() {
     overlay.classList.add('is-open');
     overlay.setAttribute('aria-hidden', 'false');
+    motionEngine.animateModalOpen(overlay.querySelector('.search-panel'));
     render(input.value.trim());
     setTimeout(() => input.focus(), 100);
   }

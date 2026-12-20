@@ -164,9 +164,9 @@ export function renderAdminPortal(container, activeTab = 'overview', { onTabChan
               const x = 45 + i * 90;
               const h = val * 1.25;
               const y = 148 - h;
-              return `<rect x="${x}" y="${y}" width="44" height="${h}" rx="10" fill="rgba(66,230,213,0.75)" />
-                      <text x="${x + 22}" y="168" fill="#cbd5e1" font-size="11" text-anchor="middle">${m}</text>
-                      <text x="${x + 22}" y="${y - 6}" fill="#ffffff" font-size="11" text-anchor="middle">${val}k</text>`;
+              return `<rect x="${x}" y="${y}" width="44" height="${h}" rx="10" fill="rgba(13,143,131,0.82)" />
+                      <text x="${x + 22}" y="168" fill="#687386" font-size="11" font-weight="600" text-anchor="middle">${m}</text>
+                      <text x="${x + 22}" y="${y - 6}" fill="#171b24" font-size="11" font-weight="600" text-anchor="middle">${val}k</text>`;
             }).join('')}
           </svg>
         </div>

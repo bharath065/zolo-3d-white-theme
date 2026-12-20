@@ -2,6 +2,7 @@ import { HOLIDAY_PACKAGES } from '../data/packages.js';
 import { TRAVEL_SERVICES } from '../data/agency.js';
 import { DESTINATIONS } from '../data/destinations.js';
 import { bindTiltCards, showToast } from './effects.js';
+import { motionEngine } from './motion.js';
 
 export function initPackageModal({ onBookPackage, onCustomizePackage, onOpenPackage }) {
   const overlay = document.getElementById('pkg-modal-overlay');
@@ -108,6 +109,7 @@ export function initPackageModal({ onBookPackage, onCustomizePackage, onOpenPack
     body.scrollTop = 0;
     overlay.classList.add('is-open');
     overlay.setAttribute('aria-hidden', 'false');
+    motionEngine.animateModalOpen(overlay.querySelector('.modal-sheet'));
     bindTiltCards(body);
   }
 
@@ -189,6 +191,7 @@ export function initServiceModal() {
 
     overlay.classList.add('is-open');
     overlay.setAttribute('aria-hidden', 'false');
+    motionEngine.animateModalOpen(overlay.querySelector('.modal-sheet'));
   }
 
   function close() {

@@ -50,6 +50,7 @@ import { initBookingDrawer } from './ui/booking.js';
 import { initGlobalSearch } from './ui/search.js';
 import { initTripPlanner } from './ui/planner.js';
 import { initPackageModal, initServiceModal, initWishlistDrawer } from './ui/modals.js';
+import { motionEngine } from './ui/motion.js';
 
 // ================= DOM REFERENCES =================
 const body = document.body;
@@ -534,6 +535,9 @@ async function triggerFlyTo(id) {
       destView.style.clipPath = 'circle(150% at 50% 50%)';
       portalIrisRing.style.opacity = '0';
       globe.finishFlightAndPark();
+      motionEngine.setMode('destination');
+      motionEngine.resetScroll('dest');
+      motionEngine.setupDestScrollReveals(destView);
       isTransitioning = false;
     },
   });
@@ -574,12 +578,22 @@ async function switchDestinationSmooth(id) {
 
   await crossfadeBackdrop(dest.image, dest.imageFallback, dest.name);
   populateDestinationContent(dest);
+  motionEngine.resetScroll('dest');
+  motionEngine.refresh('dest');
 
   if (!prefersReducedMotion()) {
     gsap.fromTo(
       '.dest-hero-left > *, .dest-hero-right',
       { opacity: 0, y: 18 },
-      { opacity: 1, y: 0, duration: 0.5, stagger: 0.05, ease: 'power3.out' }
+      {
+        opacity: 1,
+        y: 0,
+        duration: 0.5,
+        stagger: 0.05,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity',
+        onComplete: () => motionEngine.setupDestScrollReveals(destView),
+      }
     );
   }
   isTransitioning = false;
@@ -610,6 +624,7 @@ async function returnToOrbit() {
   body.classList.remove('mode-destination', 'mode-panel');
   body.classList.add('mode-orbit');
   destView.setAttribute('aria-hidden', 'true');
+  motionEngine.setMode('orbit');
   updateNavActive('orbit');
   await globe.returnToOrbit({ reducedMotion: reduced });
   isTransitioning = false;
@@ -652,6 +667,8 @@ document.querySelectorAll('.dest-tab').forEach((tab) => {
     const key = tab.dataset.dtab;
     document.querySelectorAll('.dest-tab').forEach((t) => t.classList.toggle('active', t === tab));
     document.querySelectorAll('.dest-tab-pane').forEach((p) => p.classList.toggle('is-active', p.dataset.dpane === key));
+    motionEngine.setupDestScrollReveals(destView);
+    motionEngine.refresh('dest');
   });
 });
 
@@ -675,17 +692,25 @@ function openPanel(name) {
   body.classList.add('mode-panel');
   destView.setAttribute('aria-hidden', 'true');
   document.getElementById('panel-overlay').setAttribute('aria-hidden', 'false');
-  panelViews.forEach((v) => v.classList.toggle('is-active', v.dataset.panel === name));
-  panelScroll.scrollTop = 0;
+  let activeEl = null;
+  panelViews.forEach((v) => {
+    const match = v.dataset.panel === name;
+    v.classList.toggle('is-active', match);
+    if (match) activeEl = v;
+  });
+  motionEngine.setMode('panel');
+  motionEngine.resetScroll('panel');
   updateNavActive(name);
   globe.setPausedExternally(true);
   closeMobileMenu();
   bindTiltCards(panelScroll);
+  if (activeEl) motionEngine.animatePanelEnter(activeEl);
 }
 
 function closePanel() {
   document.getElementById('panel-overlay').setAttribute('aria-hidden', 'true');
   body.classList.remove('mode-panel');
+  motionEngine.setMode('orbit');
   globe.setPausedExternally(false);
 }
 
@@ -973,6 +998,7 @@ function renderDestinationsGrid() {
   grid.innerHTML = list.map(renderDestCardHTML).join('');
   bindDestCardActions(grid);
   bindTiltCards(grid);
+  motionEngine.refresh('panel');
 }
 
 // Destination filter events
@@ -1064,6 +1090,7 @@ function renderHolidayPackages() {
   grid.innerHTML = list.map(renderPackageCardHTML).join('');
   bindPackageCardActions(grid);
   bindTiltCards(grid);
+  motionEngine.refresh('panel');
 }
 
 document.getElementById('pkg-search-input').addEventListener('input', (e) => { pkgFilterState.search = e.target.value; renderHolidayPackages(); });
@@ -1461,6 +1488,7 @@ window.addEventListener('keydown', (e) => {
 });
 
 // ================= BOOTSTRAP =================
+motionEngine.init({ panelScroll, destScroll });
 renderRail();
 renderFacts(heroFacts, defaultFacts);
 updatePortalWidget(CORE_DESTINATIONS[0]);

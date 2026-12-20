@@ -126,7 +126,7 @@ export function initTravelSearch(container, { onSelectBooking, onOpenPackages, o
           <input class="toolbar-select" id="ts-dep" type="date" value="${state.departDate}" />
           <select class="toolbar-select" id="ts-pax">${[1, 2, 3, 4, 6].map((n) => `<option value="${n}" ${Number(state.passengers) === n ? 'selected' : ''}>${n} Pax</option>`).join('')}</select>
         </div>
-        <div class="filter-toolbar" style="margin-bottom:0;background:rgba(66,230,213,0.05);">
+        <div class="filter-toolbar" style="margin-bottom:0;background:#f2fbfa;border-color:rgba(13,143,131,0.28);">
           <input class="toolbar-search" id="ts-pnr" placeholder="Check PNR / Running Status (Simulated, e.g. 4219856201)" value="${state.pnrInput}" />
           <button type="button" class="primary-pill-btn" id="ts-pnr-btn" style="height:40px;">Check Status</button>
           ${state.pnrResult ? `<span class="pnr-readout">${state.pnrResult}</span>` : ''}

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#050608" />
+  <meta name="theme-color" content="#ffffff" />
   <title>Zolo Tours &amp; Travels — Interactive 3D Travel Agency Platform</title>
   <meta name="description" content="Explore Earth in 3D with Zolo Tours & Travels. Discover international & domestic destinations, holiday packages, group tours, travel services, and custom trip planning." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -107,7 +107,7 @@
   </header>
 
   <!-- Mobile Navigation Sheet -->
-  <div class="mobile-menu" id="mobile-menu" aria-hidden="true">
+  <div class="mobile-menu" id="mobile-menu" aria-hidden="true" data-lenis-prevent>
     <div class="mobile-menu-inner" style="max-height:86vh;overflow-y:auto;">
       <button class="mobile-link" data-route="/" type="button">01 — 3D Globe</button>
       <button class="mobile-link" data-route="/discover" type="button">02 — Discover Hub</button>
@@ -719,7 +719,7 @@
   </section>
 
   <!-- GLOBAL FLOATING SEARCH OVERLAY -->
-  <div class="search-overlay" id="search-overlay" aria-hidden="true" role="dialog" aria-label="Global Travel Search">
+  <div class="search-overlay" id="search-overlay" aria-hidden="true" role="dialog" aria-label="Global Travel Search" data-lenis-prevent>
     <div class="search-panel">
       <div class="search-bar-row">
         <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="9" cy="9" r="5.5" stroke="currentColor" stroke-width="1.6"/><path d="M13.2 13.2L17 17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
@@ -732,7 +732,7 @@
   </div>
 
   <!-- PACKAGE DETAIL MODAL -->
-  <div class="modal-overlay" id="pkg-modal-overlay" aria-hidden="true" role="dialog" aria-label="Package Details">
+  <div class="modal-overlay" id="pkg-modal-overlay" aria-hidden="true" role="dialog" aria-label="Package Details" data-lenis-prevent>
     <div class="modal-sheet">
       <button class="modal-close-fab" id="pkg-modal-close" type="button" aria-label="Close package details">✕</button>
       <div class="modal-scroll" id="pkg-modal-body"></div>
@@ -740,7 +740,7 @@
   </div>
 
   <!-- SERVICE ENQUIRY MODAL -->
-  <div class="modal-overlay" id="svc-modal-overlay" aria-hidden="true" role="dialog" aria-label="Service Enquiry">
+  <div class="modal-overlay" id="svc-modal-overlay" aria-hidden="true" role="dialog" aria-label="Service Enquiry" data-lenis-prevent>
     <div class="modal-sheet modal-sheet--narrow">
       <button class="modal-close-fab" id="svc-modal-close" type="button" aria-label="Close service enquiry">✕</button>
       <div class="modal-scroll modal-scroll--padded" id="svc-modal-body"></div>
@@ -749,7 +749,7 @@
 
   <!-- WISHLIST DRAWER -->
   <div class="drawer-backdrop" id="wishlist-backdrop" aria-hidden="true"></div>
-  <aside class="booking-drawer" id="wishlist-drawer" aria-hidden="true" aria-label="Saved Wishlist">
+  <aside class="booking-drawer" id="wishlist-drawer" aria-hidden="true" aria-label="Saved Wishlist" data-lenis-prevent>
     <div class="drawer-header">
       <div><div class="drawer-eyebrow">SAVED FOR LATER</div><h3>Your Wishlist</h3></div>
       <button class="drawer-close" id="wishlist-close" type="button" aria-label="Close wishlist">✕</button>
@@ -759,7 +759,7 @@
 
   <!-- UPGRADED BOOKING & ENQUIRY DRAWER WITH 3D BOARDING PASS -->
   <div class="drawer-backdrop" id="drawer-backdrop" aria-hidden="true"></div>
-  <aside class="booking-drawer" id="booking-drawer" aria-hidden="true" aria-label="Travel Enquiry">
+  <aside class="booking-drawer" id="booking-drawer" aria-hidden="true" aria-label="Travel Enquiry" data-lenis-prevent>
     <div class="drawer-header">
       <div>
         <div class="drawer-eyebrow">ZOLO CONCIERGE DESK</div>

@@ -54,6 +54,10 @@ export class ZoloGlobeEngine {
     this.tempNormal = new THREE.Vector3();
     this.worldCenter = new THREE.Vector3();
     this.camDir = new THREE.Vector3();
+    this._sunDir = new THREE.Vector3();
+    this._sunRight = new THREE.Vector3();
+    this._upVec = new THREE.Vector3(0, 1, 0);
+    this._sunOffset = new THREE.Vector3(0, 4.5, 0);
     this.hotspots = [];
     this.routeDots = [];
     this.dynamicBeacon = null;
@@ -118,22 +122,23 @@ export class ZoloGlobeEngine {
     this.scene.add(new THREE.AmbientLight(0x88a8d6, 0.72));
     this.scene.add(new THREE.HemisphereLight(0xcbe8ff, 0x101c32, 0.8));
 
-    this.sunLight = new THREE.DirectionalLight(0xfff4e2, 2.55);
+    this.sunLight = new THREE.DirectionalLight(0xfff8ee, 2.35);
     this.sunLight.position.set(8, 5, 7);
     this.scene.add(this.sunLight);
 
-    const rimLight = new THREE.DirectionalLight(0x3ad8ff, 1.35);
+    const rimLight = new THREE.DirectionalLight(0x42e6d5, 0.95);
     rimLight.position.set(-7, 2.5, -6);
     this.scene.add(rimLight);
 
-    const fillLight = new THREE.DirectionalLight(0x4f78ff, 0.55);
+    const fillLight = new THREE.DirectionalLight(0x9fc2f8, 0.95);
     fillLight.position.set(0, -6, 3);
     this.scene.add(fillLight);
   }
 
   _initStarfield() {
+    // Soft subtle slate/cyan orbital particles tuned for crisp white porcelain background
     const isMobile = window.innerWidth < 768;
-    const scale = isMobile ? 0.55 : 1;
+    const scale = isMobile ? 0.5 : 1;
     const makeStars = (count, spread, size, opacity, colorHex) => {
       const n = Math.round(count * scale);
       const positions = new Float32Array(n * 3);
@@ -159,24 +164,24 @@ export class ZoloGlobeEngine {
     };
 
     this.starGroup = new THREE.Group();
-    this.starGroup.add(makeStars(2200, 68, 0.12, 0.72, 0xffffff));
-    this.starGroup.add(makeStars(650, 48, 0.18, 0.52, 0x8ad8ff));
-    this.starGroup.add(makeStars(260, 40, 0.22, 0.45, 0xffd7a3));
+    this.starGroup.add(makeStars(900, 56, 0.14, 0.24, 0x94a3b8));
+    this.starGroup.add(makeStars(320, 42, 0.18, 0.34, 0x2bbfb1));
+    this.starGroup.add(makeStars(160, 38, 0.2, 0.28, 0x60a5fa));
     this.scene.add(this.starGroup);
   }
 
   _initOrbitalRings() {
     this.ringGroup = new THREE.Group();
     const ring1 = new THREE.Mesh(
-      new THREE.TorusGeometry(2.58, 0.004, 8, 140),
-      new THREE.MeshBasicMaterial({ color: 0x57d6ff, transparent: true, opacity: 0.16 })
+      new THREE.TorusGeometry(2.58, 0.005, 8, 140),
+      new THREE.MeshBasicMaterial({ color: 0x0d8f83, transparent: true, opacity: 0.22 })
     );
     ring1.rotation.x = Math.PI / 2 - 0.22;
     this.ringGroup.add(ring1);
 
     const ring2 = new THREE.Mesh(
-      new THREE.TorusGeometry(2.85, 0.003, 8, 160),
-      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.08 })
+      new THREE.TorusGeometry(2.85, 0.004, 8, 160),
+      new THREE.MeshBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.2 })
     );
     ring2.rotation.x = Math.PI / 2 + 0.34;
     ring2.rotation.y = 0.25;
@@ -186,13 +191,14 @@ export class ZoloGlobeEngine {
   }
 
   _initAtmosphere() {
-    const innerGeo = new THREE.SphereGeometry(EARTH_RADIUS * 1.032, 64, 64);
+    // Crisp cyan-blue atmospheric halo visible cleanly over light porcelain canvas
+    const innerGeo = new THREE.SphereGeometry(EARTH_RADIUS * 1.03, 64, 64);
     const innerMat = new THREE.ShaderMaterial({
       transparent: true,
       depthWrite: false,
-      blending: THREE.AdditiveBlending,
+      blending: THREE.NormalBlending,
       side: THREE.FrontSide,
-      uniforms: { uColor: { value: new THREE.Color(0x45bfff) } },
+      uniforms: { uColor: { value: new THREE.Color(0x3bd8df) } },
       vertexShader: `
         varying vec3 vNormal;
         varying vec3 vViewPos;
@@ -210,20 +216,20 @@ export class ZoloGlobeEngine {
         void main() {
           vec3 viewDir = normalize(vViewPos);
           float rim = 1.0 - max(dot(vNormal, viewDir), 0.0);
-          float intensity = pow(rim, 3.2) * 0.85;
+          float intensity = pow(rim, 3.0) * 0.42;
           gl_FragColor = vec4(uColor, intensity);
         }
       `,
     });
     this.scene.add(new THREE.Mesh(innerGeo, innerMat));
 
-    const outerGeo = new THREE.SphereGeometry(EARTH_RADIUS * 1.18, 64, 64);
+    const outerGeo = new THREE.SphereGeometry(EARTH_RADIUS * 1.14, 64, 64);
     const outerMat = new THREE.ShaderMaterial({
       transparent: true,
       depthWrite: false,
-      blending: THREE.AdditiveBlending,
+      blending: THREE.NormalBlending,
       side: THREE.BackSide,
-      uniforms: { uColor: { value: new THREE.Color(0x1f7aff) } },
+      uniforms: { uColor: { value: new THREE.Color(0x7cc4f5) } },
       vertexShader: `
         varying vec3 vNormal;
         varying vec3 vViewPos;
@@ -240,8 +246,8 @@ export class ZoloGlobeEngine {
         varying vec3 vViewPos;
         void main() {
           vec3 viewDir = normalize(vViewPos);
-          float intensity = pow(0.62 - dot(vNormal, viewDir), 3.6) * 1.15;
-          gl_FragColor = vec4(uColor, clamp(intensity, 0.0, 0.72));
+          float intensity = pow(0.62 - dot(vNormal, viewDir), 3.4) * 0.34;
+          gl_FragColor = vec4(uColor, clamp(intensity, 0.0, 0.28));
         }
       `,
     });
@@ -377,13 +383,13 @@ export class ZoloGlobeEngine {
       this.routesGroup.add(
         new THREE.Line(
           new THREE.BufferGeometry().setFromPoints(points),
-          new THREE.LineBasicMaterial({ color: 0x56d8ff, transparent: true, opacity: 0.24 })
+          new THREE.LineBasicMaterial({ color: 0x0d8f83, transparent: true, opacity: 0.44 })
         )
       );
 
       const bead = new THREE.Mesh(
-        new THREE.SphereGeometry(0.017, 10, 10),
-        new THREE.MeshBasicMaterial({ color: 0xffffff })
+        new THREE.SphereGeometry(0.019, 10, 10),
+        new THREE.MeshBasicMaterial({ color: 0x0d8f83 })
       );
       this.routesGroup.add(bead);
       this.routeDots.push({ curve, bead, speed: 0.12 + (i % 3) * 0.04, offset: (i * 0.17) % 1 });
@@ -793,16 +799,16 @@ export class ZoloGlobeEngine {
       r.curve.getPointAt(t, r.bead.position);
     }
 
-    const camPos = this.camera.position.clone().normalize();
-    const right = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), camPos);
-    if (right.lengthSq() > 0.0001) right.normalize();
-    else right.set(1, 0, 0);
+    this._sunDir.copy(this.camera.position).normalize();
+    this._sunRight.crossVectors(this._upVec, this._sunDir);
+    if (this._sunRight.lengthSq() > 0.0001) this._sunRight.normalize();
+    else this._sunRight.set(1, 0, 0);
 
     this.sunLight.position
-      .copy(camPos)
+      .copy(this._sunDir)
       .multiplyScalar(7)
-      .addScaledVector(right, -5.5)
-      .add(new THREE.Vector3(0, 4.5, 0));
+      .addScaledVector(this._sunRight, -5.5)
+      .add(this._sunOffset);
 
     this.controls.update();
     this.earthPivot.updateMatrixWorld();
